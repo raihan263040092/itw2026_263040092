@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detektif Abstraksi: Misteri Kota Megapolis</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Plus Jakarta Sans & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            story: ['Fredoka', 'sans-serif']
+          },
+          colors: {
+            detective: {
+              50: '#fdf4ff',
+              100: '#fae8ff',
+              500: '#a855f7',
+              600: '#9333ea',
+              700: '#7e22ce',
+              900: '#3b0764'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #09090b 100%);
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+      min-height: 100vh;
+    }
+    .glass-panel {
+      background: rgba(24, 24, 37, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.6);
+    }
+    .dialogue-box {
+      background: linear-gradient(180deg, rgba(30, 27, 75, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 2px solid rgba(168, 85, 247, 0.4);
+    }
+    .comic-badge {
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+    }
+    .card-choice {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-choice:hover {
+      transform: translateY(-4px) scale(1.01);
+    }
+    @keyframes bobble {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .avatar-anim {
+      animation: bobble 3s ease-in-out infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .pulse-glow {
+      animation: pulse-ring 2.5s infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased text-slate-100 overflow-x-hidden">
+
+  <!-- Top Navbar / HUD -->
+  <header class="w-full glass-panel sticky top-0 z-30 px-4 md:px-8 py-3.5 border-b border-indigo-900/60">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      
+      <!-- Brand & Story Tag -->
+      <div class="flex items-center space-x-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-violet-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-violet-500/30">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-story font-extrabold text-xl tracking-tight text-white">Detektif <span class="text-amber-400">Abstraksi</span></h1>
+            <span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] px-2.5 py-0.5 rounded-full font-bold">EDISI SISWA</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Belajar Berpikir Komputasional Lewat Kisah Petualangan</p>
+        </div>
+      </div>
+
+      <!-- Player HUD: Badge & Points -->
+      <div class="flex items-center space-x-3 md:space-x-5">
+        <!-- Detective Rank Badge -->
+        <div class="flex items-center bg-slate-900/90 px-3.5 py-1.5 rounded-xl border border-violet-500/30">
+          <i class="fa-solid fa-id-badge text-violet-400 mr-2 text-sm"></i>
+          <div>
+            <div class="text-[9px] text-slate-400 uppercase font-bold leading-none">Pangkat Detektif</div>
+            <div id="detective-rank" class="font-story font-bold text-amber-300 text-xs leading-tight">Detektif Magang</div>
+          </div>
+        </div>
+
+        <!-- Detective Star Points -->
+        <div class="flex items-center bg-slate-900/90 px-3.5 py-1.5 rounded-xl border border-amber-500/30">
+          <i class="fa-solid fa-star text-amber-400 mr-2 text-sm animate-spin-slow"></i>
+          <div>
+            <div class="text-[9px] text-slate-400 uppercase font-bold leading-none">Bintang CT</div>
+            <div id="score-counter" class="font-story font-extrabold text-amber-400 text-base leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Audio mute button -->
+        <button id="btn-sound-toggle" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition" title="Toggle Suara">
+          <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Adventure Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+    
+    <!-- Outer Comic Storyboard Card -->
+    <div class="glass-panel rounded-3xl border border-violet-500/30 p-4 md:p-7 shadow-2xl relative overflow-hidden">
+      
+      <!-- Chapter / Mission Progress Indicator -->
+      <div class="flex flex-wrap items-center justify-between pb-4 mb-4 border-b border-slate-800 gap-3">
+        <div class="flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-amber-400 pulse-glow"></span>
+          <span id="chapter-label" class="font-story font-bold text-xs uppercase tracking-wider text-amber-300">
+            KASUS 1: MISTERI BAYANGAN DI BANK MEGAPOLIS
+          </span>
+        </div>
+        <div class="flex items-center space-x-1.5" id="progress-dots">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Comic Scene Illustration Banner -->
+      <div id="scene-illustration-box" class="w-full h-44 sm:h-52 md:h-60 rounded-2xl relative overflow-hidden flex items-center justify-center p-6 border border-slate-700/80 mb-5 bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-950">
+        <!-- Interactive visual scene loaded here -->
+        <div id="scene-visual-content" class="w-full h-full flex items-center justify-center"></div>
+        
+        <!-- Case Concept Tag -->
+        <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 text-xs font-story text-violet-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-lightbulb text-amber-400"></i>
+          <span id="concept-tag-text">Pilar Abstraksi: Menyaring Detail (Filtering)</span>
+        </div>
+      </div>
+
+      <!-- Dialogue Character Box -->
+      <div class="dialogue-box p-5 md:p-6 rounded-2xl shadow-xl relative mb-6">
+        <div class="flex items-start gap-4">
+          <!-- Character Avatar Badge -->
+          <div class="flex-shrink-0 text-center">
+            <div id="speaker-avatar-circle" class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-500 border-2 border-violet-300/40 flex items-center justify-center shadow-lg avatar-anim text-3xl md:text-4xl">
+              🕵️‍♂️
+            </div>
+            <div id="speaker-name" class="mt-1.5 font-story font-bold text-xs text-amber-300 uppercase tracking-wide">
+              Detektif Alif
+            </div>
+          </div>
+
+          <!-- Dialogue Speech Bubble Content -->
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="speaker-role" class="text-[11px] font-bold text-violet-300 bg-violet-950/80 px-2.5 py-0.5 rounded-full border border-violet-700/50">
+                Partner Detektif Kamu
+              </span>
+              <span class="text-[11px] text-slate-400 italic">Baca perlahan & temukan petunjuknya!</span>
+            </div>
+            
+            <p id="dialogue-speech-text" class="text-sm md:text-base text-slate-100 font-medium leading-relaxed">
+              "Halo rekan baru! Sebuah insiden baru saja terjadi. Saksi mata memberi kita segudang cerita panjang lebar yang bikin pusing: warna pita sepatunya, rasa permen yang dia makan, sampai cuaca saat kejadian! Jika kita mencatat semua hal itu, komputer kepolisian akan macet karena terlalu banyak data tak berguna (kebisingan/noise). Kita butuh **Abstraksi**: buang semua yang tidak relevan, ambil intinya saja!"
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Detective Interactive Board (Case Challenge) -->
+      <div id="challenge-container" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="challenge-prompt-title" class="font-story font-bold text-base md:text-lg text-white flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-question text-amber-400"></i>
+            <span>Tugas Penyelidikan Kamu:</span>
+          </h3>
+          <span class="text-xs text-slate-400 font-medium" id="challenge-hint-badge">Pilih jawaban paling abstrak & tepat</span>
+        </div>
+
+        <!-- Dynamic Challenge Options Grid -->
+        <div id="options-deck" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Filled by JavaScript with interactive cards -->
+        </div>
+
+        <!-- Immediate Explanation / Feedback Card (Hidden at first) -->
+        <div id="explanation-box" class="hidden p-4 rounded-2xl border transition-all duration-300">
+          <div class="flex items-start gap-3">
+            <div id="explanation-icon" class="text-2xl mt-0.5">💡</div>
+            <div class="space-y-1">
+              <h4 id="explanation-title" class="font-story font-bold text-sm text-white">Konsep Abstraksi:</h4>
+              <p id="explanation-text" class="text-xs md:text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="mt-3.5 flex justify-end">
+            <button id="btn-next-step" class="px-5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-story font-bold text-xs rounded-xl shadow-lg transition active:scale-95 flex items-center gap-2">
+              <span>Lanjut ke Babak Berikutnya</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Helper Ribbon -->
+      <div class="mt-6 pt-4 border-t border-slate-850 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-book-sparkles text-amber-400"></i>
+          <span>Apa itu <strong>Abstraksi</strong>? Memilah informasi yang esensial dan mengabaikan hal yang tidak penting.</span>
+        </div>
+        <button id="btn-open-diary" class="text-violet-300 hover:text-white underline font-semibold transition">
+          Buku Catatan Detektif (Rangkuman)
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Detective Notebook (Handbook) Modal -->
+  <div id="notebook-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-6 md:p-8 border border-violet-500/40 max-h-[85vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-400 flex items-center justify-center text-xl">
+            📓
+          </div>
+          <div>
+            <h3 class="font-story font-bold text-lg text-white">Buku Catatan Rahasia Detektif</h3>
+            <p class="text-xs text-slate-400">4 Rahasia Super Pilar Abstraksi (CT)</p>
+          </div>
+        </div>
+        <button id="btn-close-notebook" class="text-slate-400 hover:text-white p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-violet-500/30">
+          <span class="font-story font-bold text-amber-400 text-sm block mb-1">1. Menyaring Kebisingan (Filtering Detail)</span>
+          Dunia nyata penuh hiasan dan rincian acak (warna baju hari ini, corak tali sepatu). Abstraksi mengajarkan kita untuk hanya memperhatikan ciri permanen yang benar-benar dibutuhkan masalah.
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-violet-500/30">
+          <span class="font-story font-bold text-sky-400 text-sm block mb-1">2. Pemodelan & Peta Simbolik (Modeling)</span>
+          Peta subway kereta api tidak menggambar semua pohon atau gedung asli di pinggir jalan. Peta hanya menggambar garis dan stasiun. Itulah model abstrak: sederhana, jelas, dan tidak memusingkan!
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-violet-500/30">
+          <span class="font-story font-bold text-emerald-400 text-sm block mb-1">3. Kotak Hitam (Black-Box / Enkapsulasi)</span>
+          Saat kamu menyalakan sakelar lampu atau menekan tombol play di HP, kamu tidak perlu membongkar kabel di dinding. Kamu hanya menggunakan fungsinya. Itulah kekuatan fungsi yang diabstraksi.
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-violet-500/30">
+          <span class="font-story font-bold text-purple-400 text-sm block mb-1">4. Rumus Umum (Generalisasi Pola)</span>
+          Membuat satu aturan umum yang bisa dipakai berulang kali untuk berbagai situasi, bukan membuat aturan baru untuk setiap satu kasus kecil.
+        </div>
+      </div>
+
+      <div class="pt-2 text-center">
+        <button id="btn-close-notebook-2" class="px-6 py-2.5 bg-violet-600 hover:bg-violet-500 text-white rounded-xl font-story font-bold text-xs transition">
+          Tutup Catatan & Lanjut Menyelidiki
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End of Game Certificate Modal -->
+  <div id="victory-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-6 md:p-8 border border-amber-400/50 text-center space-y-5 shadow-2xl">
+      <div class="w-20 h-20 rounded-3xl bg-amber-400/20 border-2 border-amber-400/60 text-amber-400 flex items-center justify-center text-4xl mx-auto pulse-glow">
+        🏆
+      </div>
+
+      <div class="space-y-1">
+        <span class="font-story font-bold text-xs uppercase tracking-wider text-amber-300">SELAMAT! KASUS KOTA MEGAPOLIS SELESAI</span>
+        <h2 class="font-story font-black text-2xl md:text-3xl text-white">Kamu Resmi Menjadi Master Abstraksi!</h2>
+      </div>
+
+      <p class="text-xs md:text-sm text-slate-300 leading-relaxed px-2">
+        Kamu telah membuktikan bahwa memecahkan masalah besar di dunia pemrograman dan sains tidak dimulai dengan kepanikan atas hal-hal rumit, melainkan dengan **kemampuan membuang hal yang tidak relevan dan menyusun model inti yang bersih**.
+      </p>
+
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-around font-story text-xs">
+        <div>
+          <span class="text-slate-400 block text-[10px]">TOTAL BINTANG CT</span>
+          <span id="final-score" class="text-amber-400 font-extrabold text-2xl">400</span>
+        </div>
+        <div class="h-8 w-px bg-slate-800"></div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">GELAR DETEKTIF</span>
+          <span class="text-emerald-400 font-bold text-sm">Arsitek Sistem Jenius</span>
+        </div>
+      </div>
+
+      <button id="btn-replay-game" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 text-slate-950 font-story font-black rounded-2xl shadow-lg transition active:scale-95 text-sm">
+        Mainkan Petualangan Ini Lagi ↺
+      </button>
+    </div>
+  </div>
+
+  <!-- Sound Effects via Web Audio API -->
+  <script>
+    class DetectiveSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+      }
+      playClick() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.05);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+      playCorrect() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.22);
+        });
+      }
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(130, now + 0.25);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+    }
+    const audio = new DetectiveSoundEngine();
+  </script>
+
+  <script>
+    /*
+      Story-driven Case Scenarios designed specifically for students:
+      Kasus 1: Filtering Details (Menyaring Ciri Pelaku vs Hiasan yang Menipu)
+      Kasus 2: Symbolic Modeling / Graph (Membuat Peta Jalur Subway tanpa Gambar Gedung Rumit)
+      Kasus 3: Black-Box Encapsulation (Memperbaiki Alat Cepat Menggunakan Modul Kotak Hitam)
+      Kasus 4: Pattern Generalization (Satu Formula Deteksi untuk Berbagai Ragam Kode Bahaya)
+    */
+    const STORY_CASES = [
+      {
+        id: 1,
+        title: "KASUS 1: IDENTITAS BAYANGAN (PENYARINGAN DETAIL)",
+        conceptTag: "Pilar 1: Menyaring Detail (Filtering Noise)",
+        speakerAvatar: "🕵️‍♂️",
+        speakerName: "Detektif Alif",
+        speakerRole: "Partner Senior Detektif",
+        dialogue: "Pelaku baru saja kabur dari Toko Gadget Megapolis! Saksi mata memberikan 4 laporan yang sangat panjang. Tapi ingat: orang jahat bisa ganti jaket, ganti topi, atau memakai kacamata palsu. Jika kamu memasukkan data warna jaket ke komputer polisi, kita bisa menangkap orang yang salah! Terapkan **Abstraksi**: pilih data manakah yang merupakan **Ciri Hakiki/Permanen** dan buang semua hiasan yang mudah berubah!",
+        sceneVisual: `
+          <div class="flex items-center justify-center gap-6">
+            <div class="text-center p-3 rounded-2xl bg-violet-900/40 border border-violet-500/30">
+              <span class="text-4xl block mb-1">🏃‍♂️</span>
+              <span class="text-[11px] font-story text-slate-300">Tersangka Kabur</span>
+            </div>
+            <div class="text-2xl text-amber-400"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="text-center p-3 rounded-2xl bg-violet-900/40 border border-violet-500/30">
+              <span class="text-4xl block mb-1">🖥️</span>
+              <span class="text-[11px] font-story text-slate-300">Database Polisi</span>
+            </div>
+          </div>
+        `,
+        prompt: "Manakah kumpulan data 'Abstrak' yang paling benar untuk dimasukkan ke sistem pelacak?",
+        options: [
+          {
+            id: 'A',
+            title: "Data A: Lengkap dan Bertele-tele",
+            desc: "Memakai jaket hoodie merah bergaris, memakai kacamata hitam, memegang permen rasa stroberi, dan membawa payung motif bintang.",
+            isCorrect: false,
+            feedback: "Salah! Semua barang ini bisa dibuang atau diganti oleh pelaku dalam waktu 2 menit di toilet umum. Data ini adalah 'kebisingan' (noise) yang bikin komputer bingung!"
+          },
+          {
+            id: 'B',
+            title: "Data B: Esensial & Permanen (Abstraksi)",
+            desc: "Tinggi badan: ~175 cm, Jejak bentuk tapak sepatu ukuran 42, dan memiliki tahi lalat permanen di bawah telinga kiri.",
+            isCorrect: true,
+            feedback: "Tepat Sekali! Tinggi badan, ukuran sepatu, dan tanda lahir adalah ciri esensial yang tidak mudah diganti sesuka hati. Kamu berhasil menyaring detail yang tidak relevan!"
+          },
+          {
+            id: 'C',
+            title: "Data C: Suasana Cuaca Saat Kejadian",
+            desc: "Matahari sedang agak terik, angin berhembus sepoi-sepoi, dan pedagang jus jeruk sedang lewat di depan toko.",
+            isCorrect: false,
+            feedback: "Kurang tepat! Ini adalah detail latar belakang yang sama sekali tidak memengaruhi fisik pelaku."
+          },
+          {
+            id: 'D',
+            title: "Data D: Merek Jam Tangan Pelaku",
+            desc: "Memakai jam tangan pintar warna biru menyala dengan wallpaper kucing lucu.",
+            isCorrect: false,
+            feedback: "Kurang tepat! Jam tangan bisa langsung dilepas dan dibuang ke tong sampah oleh pelaku."
+          }
+        ],
+        explanation: "Dalam berpikir komputasional, **Filtering (Abstraksi)** adalah membedakan mana informasi yang esensial untuk memecahkan masalah, dan mengabaikan jutaan detail sampingan yang membingungkan."
+      },
+      {
+        id: 2,
+        title: "KASUS 2: PETA PELARIAN (PEMODELAN SIMBOLIK)",
+        conceptTag: "Pilar 2: Pemodelan & Peta Simbolik (Modeling)",
+        speakerAvatar: "👩‍💻",
+        speakerName: "Maya si Peretas Baik",
+        speakerRole: "Spesialis Navigasi Kota",
+        dialogue: "Pelaku sedang berlari menuju stasiun kereta cepat bawah tanah! Komandan polisi ingin mengirim seluruh foto satelit kota: gambar atap rumah, pohon kelapa, genteng pecah, dan warna aspal jalan. Aduh, layar navigator kita malah lemot dan tidak bisa membaca jalan! Bagaimana cara terbaik kita **mengabstraksikan** peta kota ini agar polisi bisa langsung mencegat pelaku?",
+        sceneVisual: `
+          <div class="flex items-center justify-center gap-4 text-center">
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-700">
+              <span class="text-3xl block">🏙️</span>
+              <span class="text-[10px] text-rose-400">Peta Satelit (Penuh Detail Rumit)</span>
+            </div>
+            <span class="text-xl text-amber-400 font-bold">➔</span>
+            <div class="p-2 rounded-xl bg-violet-900/60 border border-violet-400">
+              <span class="text-3xl block">🚇</span>
+              <span class="text-[10px] text-emerald-400">Peta Jalur Garis & Titik Stasiun</span>
+            </div>
+          </div>
+        `,
+        prompt: "Bagaimana bentuk model 'Abstraksi' yang paling efektif untuk mempermudah pengejaran?",
+        options: [
+          {
+            id: 'A',
+            title: "Model Graf: Hanya Titik Stasiun & Garis Hubung",
+            desc: "Abaikan gambar pohon, warna cat toko, dan kelokan aspal. Cukup tampilkan stasiun (simpul) dan rel penghubung (garis/bobot waktu).",
+            isCorrect: true,
+            feedback: "Hebat! Inilah cara kerja Peta MRT/Kereta api dan Google Maps! Polisi hanya butuh tahu stasiun mana yang terhubung dengan stasiun mana, bukan warna genteng rumah warga."
+          },
+          {
+            id: 'B',
+            title: "Simulasi 3D Realistis Setiap Daun Pohon",
+            desc: "Menampilkan animasi 3D semua gedung, daun pohon yang bergoyang, serta burung yang terbang di atas stasiun.",
+            isCorrect: false,
+            feedback: "Salah! Detail daun dan animasi burung malah membuat aplikasi ngelag dan mengalihkan fokus dari rute kereta yang sebenarnya!"
+          },
+          {
+            id: 'C',
+            title: "Lukisan Pemandangan Artistik Kota",
+            desc: "Menggunakan lukisan cat air panorama kota agar pemandangannya tampak indah di mata para polisi.",
+            isCorrect: false,
+            feedback: "Salah! Lukisan indah tidak memberikan data navigasi yang cepat dan terukur untuk komputer pelacak."
+          },
+          {
+            id: 'D',
+            title: "Daftar Riwayat Tukang Bangunan",
+            desc: "Mencatat siapa saja kontraktor yang membangun stasiun tersebut sejak tahun 1990.",
+            isCorrect: false,
+            feedback: "Salah! Sejarah tukang bangunan tidak ada hubungannya dengan kecepatan kereta hari ini."
+          }
+        ],
+        explanation: "Peta metro bawah tanah London dan Jakarta adalah contoh terbaik Abstraksi di dunia nyata. Mereka tidak menggambar lekukan tanah sesungguhnya, melainkan disederhanakan menjadi garis lurus dan lingkaran simpul (*Graph Theory*)."
+      },
+      {
+        id: 3,
+        title: "KASUS 3: MOBIL PATROLI RUSAK (KOTAK HITAM / ENKAPSULASI)",
+        conceptTag: "Pilar 3: Kotak Hitam (Black-Box Encapsulation)",
+        speakerAvatar: "🤖",
+        speakerName: "Robo-Mechanic 3000",
+        speakerRole: "Mekanik AI Kepolisian",
+        dialogue: "Bip-bup! Mobil patroli kita mati mendadak saat mengejar pelaku. Di dalam kap mesin terdapat 10.000 kabel tembaga kecil, triliunan atom silikon, dan rumus fisika medan magnet yang amat panjang. Waktu kita cuma 3 menit! Jika kamu harus menyolder kabel satu per satu, pelaku sudah keburu kabur naik pesawat! Bagaimana cara programmer menggunakan **Abstraksi (Enkapsulasi)** untuk situasi darurat ini?",
+        sceneVisual: `
+          <div class="flex items-center justify-center gap-5">
+            <div class="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-center">
+              <span class="text-3xl block">⚡🔌</span>
+              <span class="text-[10px] text-rose-300">10.000 Kabel Rumit Terbuka</span>
+            </div>
+            <span class="text-amber-400 font-bold text-xl">VS</span>
+            <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-center">
+              <span class="text-3xl block">📦</span>
+              <span class="text-[10px] text-emerald-300">1 Modul: MesinTurbo.start()</span>
+            </div>
+          </div>
+        `,
+        prompt: "Tindakan apa yang mencerminkan prinsip abstraksi 'Black-Box'?",
+        options: [
+          {
+            id: 'A',
+            title: "Gunakan Modul Bungkus: Ganti 1 Kotak Modul Utuh",
+            desc: "Cukup pasang 1 kotak cadangan 'PowerModule' yang sudah dibungkus rapi pabrik. Kita hanya perlu colok kabel Input & Output tanpa pusing melihat 10.000 kawat di dalamnya.",
+            isCorrect: true,
+            feedback: "Tepat Sekali! Inilah 'Fungsi' atau 'Method' dalam pemrograman! Seperti tombol saklar: kamu tinggal menekan saklar tanpa perlu tahu bagaimana elektron melompat di dalam tembaga."
+          },
+          {
+            id: 'B',
+            title: "Bongkar Semua Kabel dan Pelajari Rumus Kimia Tembaga",
+            desc: "Duduk membaca buku tebal mengenai struktur atom tembaga dan mengikat setiap helai kawat secara manual.",
+            isCorrect: false,
+            feedback: "Salah! Itu adalah level mikroskopis yang terlalu rendah. Kita akan kehabisan waktu dan gagal menangkap penjahat."
+          },
+          {
+            id: 'C',
+            title: "Dorong Mobil Patroli dengan Tangan",
+            desc: "Abaikan mesin dan dorong mobil bersama-sama sekuat tenaga sejauh 20 kilometer.",
+            isCorrect: false,
+            feedback: "Tentu bukan solusi cerdas! Tubuh akan kelelahan dan mobil patroli tidak akan mengejar kecepatan kereta."
+          },
+          {
+            id: 'D',
+            title: "Menghapus Mesinnya Sama Sekali",
+            desc: "Mencopot mesin dan berharap mobil bisa melaju dengan tenaga doa saja.",
+            isCorrect: false,
+            feedback: "Tentu tidak berfungsi! Mobil tetap butuh mesin untuk berjalan."
+          }
+        ],
+        explanation: "Enkapsulasi / Black-box adalah membungkus kerumitan proses menjadi satu kotak fungsi yang rapi. Di pemrograman, kamu cukup memanggil `putarMusik()` tanpa perlu tahu kode assembly audio card komputer!"
+      },
+      {
+        id: 4,
+        title: "KASUS 4: KODE PENGAMAN TERAKHIR (GENERALISASI POLA)",
+        conceptTag: "Pilar 4: Generalisasi Model (Generalization)",
+        speakerAvatar: "👮‍♀️",
+        speakerName: "Komandan Sinta",
+        speakerRole: "Kepala Polisi Megapolis",
+        dialogue: "Pelaku tertangkap di gerbang tol keluar kota! Tapi pintunya terkunci oleh sistem sandi keamanan. Sistem ini mendeteksi 100 jenis kendaraan: ada Truk, Motor Listrik, Bus, dan Mobil Polisi. Petugas magang ingin menulis 100 aturan berbeda: satu aturan khusus truk merah, satu untuk motor biru, dst. Melelahkan sekali! Bisakah kamu membuat **Satu Rumus Model Abstrak Umum (Generalisasi)** yang berlaku untuk SEMUA kendaraan?",
+        sceneVisual: `
+          <div class="flex items-center justify-center gap-3 text-center">
+            <span class="text-3xl p-2 bg-slate-900 rounded-xl border border-slate-700">🚛</span>
+            <span class="text-3xl p-2 bg-slate-900 rounded-xl border border-slate-700">🏍️</span>
+            <span class="text-3xl p-2 bg-slate-900 rounded-xl border border-slate-700">🚗</span>
+            <span class="text-2xl text-amber-400 font-bold">➜</span>
+            <div class="px-3 py-2 bg-violet-900/60 rounded-xl border border-violet-400">
+              <span class="text-xs font-story text-emerald-300 font-bold">Class: Kendaraan</span>
+            </div>
+          </div>
+        `,
+        prompt: "Manakah aturan paling abstrak dan generik yang menyelesaikan masalah untuk semua kendaraan?",
+        options: [
+          {
+            id: 'A',
+            title: "Rumus Umum: Jika [Punya Plat Nomor Resmi & Berat <= Kapasitas Jembatan]",
+            desc: "Semua kendaraan (apapun warna, merek, atau jumlah rodanya) dianggap sebagai entitas abstrak 'Kendaraan' dengan dua syarat ini.",
+            isCorrect: true,
+            feedback: "Luar Biasa! Ini adalah puncak Abstraksi: Generalisasi (seperti Konsep 'Class' dalam Object-Oriented Programming). Satu rumus elegan bisa memproses ribuan jenis kendaraan sekaligus!"
+          },
+          {
+            id: 'B',
+            title: "Tulis 100 Aturan Berdasarkan Warna Cat",
+            desc: "Aturan 1 untuk mobil merah, aturan 2 untuk mobil biru, aturan 3 untuk motor kuning, dst.",
+            isCorrect: false,
+            feedback: "Salah! Jika besok ada mobil baru berwarna ungu oranye, sistemmu akan macet karena tidak ada aturannya!"
+          },
+          {
+            id: 'C',
+            title: "Hanya Buka Gerbang untuk Mobil Polisi Saja",
+            desc: "Blokir semua warga Megapolis lain agar jalanan kosong selamanya.",
+            isCorrect: false,
+            feedback: "Salah! Gerbang tol dibuat untuk melayani transportasi umum dan masyarakat kota, bukan untuk diblokir total."
+          },
+          {
+            id: 'D',
+            title: "Lepaskan Palang Pintu Tol ke Sungai",
+            desc: "Hilangkan gerbangnya sama sekali agar siapa saja boleh masuk tanpa aturan.",
+            isCorrect: false,
+            feedback: "Sangat berbahaya! Jembatan bisa runtuh jika truk yang kelebihan muatan dibiarkan lewat tanpa pemeriksaan."
+          }
+        ],
+        explanation: "Generalisasi dalam abstraksi adalah merancang satu konsep umum yang dapat diterapkan pada banyak masalah sejenis. Dalam dunia coding, ini yang kita sebut membuat **Class** atau **Template** umum."
+      }
+    ];
+
+    /* Game State Tracker */
+    const GAME = {
+      currentCaseIdx: 0,
+      score: 0,
+      answeredCurrent: false
+    };
+  </script>
+
+  <script>
+    function initStoryGame() {
+      renderProgressDots();
+      loadCase(0);
+      setupEventListeners();
+    }
+
+    function renderProgressDots() {
+      const container = document.getElementById('progress-dots');
+      container.innerHTML = '';
+      STORY_CASES.forEach((c, idx) => {
+        const dot = document.createElement('div');
+        dot.className = `w-7 h-7 rounded-xl flex items-center justify-center font-story font-bold text-xs transition border ${
+          idx === GAME.currentCaseIdx
+            ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-400/30'
+            : (idx < GAME.currentCaseIdx
+                ? 'bg-emerald-600 text-white border-emerald-400'
+                : 'bg-slate-800 text-slate-500 border-slate-700')
+        }`;
+        dot.innerText = idx + 1;
+        container.appendChild(dot);
+      });
+    }
+
+    function loadCase(idx) {
+      GAME.currentCaseIdx = idx;
+      GAME.answeredCurrent = false;
+
+      const currentCase = STORY_CASES[idx];
+
+      // Update Header & Progress
+      document.getElementById('chapter-label').innerText = currentCase.title;
+      document.getElementById('concept-tag-text').innerText = currentCase.conceptTag;
+      renderProgressDots();
+
+      // Update Dialogue & Characters
+      document.getElementById('speaker-avatar-circle').innerText = currentCase.speakerAvatar;
+      document.getElementById('speaker-name').innerText = currentCase.speakerName;
+      document.getElementById('speaker-role').innerText = currentCase.speakerRole;
+      document.getElementById('dialogue-speech-text').innerText = currentCase.dialogue;
+
+      // Update Visual Scene
+      document.getElementById('scene-visual-content').innerHTML = currentCase.sceneVisual;
+
+      // Update Prompt Title
+      document.getElementById('challenge-prompt-title').innerHTML = `
+        <i class="fa-solid fa-clipboard-question text-amber-400"></i>
+        <span>${currentCase.prompt}</span>
+      `;
+
+      // Hide Explanation Box
+      const expBox = document.getElementById('explanation-box');
+      expBox.classList.add('hidden');
+
+      // Populate Option Cards
+      const deck = document.getElementById('options-deck');
+      deck.innerHTML = '';
+
+      currentCase.options.forEach((opt, oIdx) => {
+        const card = document.createElement('button');
+        card.className = "card-choice text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-slate-750 text-slate-200 transition flex flex-col justify-between shadow relative group";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-story font-bold text-amber-300 text-sm flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-violet-950 border border-violet-500/40 text-violet-300 flex items-center justify-center text-xs font-bold">${opt.id}</span>
+                <span>${opt.title}</span>
+              </span>
+              <i class="fa-regular fa-circle-check text-slate-600 group-hover:text-amber-400 transition text-sm"></i>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed font-normal">${opt.desc}</p>
+          </div>
+        `;
+        card.onclick = () => selectCaseOption(opt, card, currentCase);
+        deck.appendChild(card);
+      });
+    }
+
+    function selectCaseOption(option, cardElement, currentCase) {
+      if (GAME.answeredCurrent) return;
+
+      const deck = document.getElementById('options-deck');
+      const allButtons = deck.querySelectorAll('button');
+
+      const expBox = document.getElementById('explanation-box');
+      const expTitle = document.getElementById('explanation-title');
+      const expText = document.getElementById('explanation-text');
+      const expIcon = document.getElementById('explanation-icon');
+      const nextBtn = document.getElementById('btn-next-step');
+
+      if (option.isCorrect) {
+        audio.playCorrect();
+        GAME.answeredCurrent = true;
+        GAME.score += 100;
+        document.getElementById('score-counter').innerText = GAME.score;
+
+        // Visual feedback on selected card
+        cardElement.classList.remove('bg-slate-900/90', 'border-slate-750');
+        cardElement.classList.add('bg-emerald-950/70', 'border-emerald-400', 'ring-2', 'ring-emerald-400/40');
+
+        // Show detailed explanation
+        expBox.className = "p-4.5 rounded-2xl border bg-emerald-950/50 border-emerald-500/50 block";
+        expIcon.innerText = "🌟";
+        expTitle.innerText = "Jawaban Tepat! " + option.feedback;
+        expText.innerText = currentCase.explanation;
+
+        // Update rank title based on score
+        updateDetectiveRank();
+
+        // Disable other buttons
+        allButtons.forEach(btn => {
+          if (btn !== cardElement) btn.classList.add('opacity-50', 'pointer-events-none');
+        });
+      } else {
+        audio.playWrong();
+        cardElement.classList.add('bg-rose-950/70', 'border-rose-500', 'shake-anim');
+        
+        expBox.className = "p-4.5 rounded-2xl border bg-rose-950/50 border-rose-500/50 block";
+        expIcon.innerText = "❌";
+        expTitle.innerText = "Kurang Tepat!";
+        expText.innerText = option.feedback + " Coba baca kembali petunjuk dari partnermu dan pilih opsi lain.";
+
+        setTimeout(() => {
+          cardElement.classList.remove('shake-anim');
+        }, 500);
+      }
+    }
+
+    function updateDetectiveRank() {
+      const rankEl = document.getElementById('detective-rank');
+      if (GAME.score >= 400) {
+        rankEl.innerText = "Grandmaster CT";
+      } else if (GAME.score >= 300) {
+        rankEl.innerText = "Detektif Senior";
+      } else if (GAME.score >= 200) {
+        rankEl.innerText = "Detektif Penyelidik";
+      } else if (GAME.score >= 100) {
+        rankEl.innerText = "Detektif Madya";
+      }
+    }
+
+    function setupEventListeners() {
+      // Next Step Button
+      document.getElementById('btn-next-step').onclick = () => {
+        audio.playClick();
+        if (GAME.currentCaseIdx < STORY_CASES.length - 1) {
+          loadCase(GAME.currentCaseIdx + 1);
+        } else {
+          // Finish Game
+          document.getElementById('final-score').innerText = GAME.score;
+          document.getElementById('victory-modal').classList.remove('hidden');
+        }
+      };
+
+      // Sound toggle
+      document.getElementById('btn-sound-toggle').onclick = () => {
+        audio.muted = !audio.muted;
+        const icon = document.getElementById('sound-icon');
+        icon.className = audio.muted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high text-slate-400';
+      };
+
+      // Notebook modal triggers
+      const nbModal = document.getElementById('notebook-modal');
+      document.getElementById('btn-open-diary').onclick = () => {
+        audio.playClick();
+        nbModal.classList.remove('hidden');
+      };
+      document.getElementById('btn-close-notebook').onclick = () => nbModal.classList.add('hidden');
+      document.getElementById('btn-close-notebook-2').onclick = () => nbModal.classList.add('hidden');
+
+      // Replay Game
+      document.getElementById('btn-replay-game').onclick = () => {
+        audio.playClick();
+        document.getElementById('victory-modal').classList.add('hidden');
+        GAME.score = 0;
+        document.getElementById('score-counter').innerText = 0;
+        document.getElementById('detective-rank').innerText = "Detektif Magang";
+        loadCase(0);
+      };
+    }
+
+    window.addEventListener('load', initStoryGame);
+  </script>
+</body>
+</html>
